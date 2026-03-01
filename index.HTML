@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="fr">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TontinePro Manager</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body, #app {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, #0d5a52 0%, #0a3d36 100%);
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-item {
+      transition: all 0.3s ease;
+      border-left: 4px solid transparent;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      border-left-color: #14b8a6;
+    }
+
+    .nav-item.active {
+      background-color: rgba(20, 184, 166, 0.2);
+      border-left-color: #14b8a6;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(20, 184, 166, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .stat-box {
+      background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(20, 184, 166, 0.3);
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #14b8a6;
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: #f3f4f6;
+      padding: 16px;
+      text-align: left;
+      font-weight: 600;
+      color: #374151;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    tr:hover {
+      background: #f9fafb;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .calculator {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .calc-display {
+      background: #f3f4f6;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: right;
+      font-size: 28px;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 16px;
+      word-break: break-all;
+    }
+
+    .calc-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-btn {
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      background: white;
+    }
+
+    .calc-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .calc-btn.operator {
+      background: #14b8a6;
+      color: white;
+    }
+
+    .calc-btn.operator:hover {
+      background: #0d9488;
+    }
+
+    .calc-btn.equals {
+      background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+      color: white;
+      grid-column: span 2;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #e5e7eb;
+      border-top: 3px solid #14b8a6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #10b981;
+      color: white;
+      padding: 16px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+      }
+      to {
+        transform: translateX(0);
+      }
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+      margin: 20px 0;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body>
+  <div id="app" class="flex h-full w-full">
+   <!-- Sidebar -->
+   <div class="sidebar w-64 text-white flex flex-col">
+    <div class="p-6 border-b border-teal-700">
+     <h1 class="text-2xl font-bold">🏪 TontinePro</h1>
+     <p class="text-sm text-teal-200 mt-2">Gestion de Tontine</p>
+    </div>
+    <nav class="flex-1 p-4 overflow-y-auto">
+     <button class="nav-item active w-full text-left px-4 py-3 rounded-lg mb-2 flex items-center gap-3" onclick="switchSection('dashboard')"> <span>📊</span> Tableau de bord </button> <button class="nav-item w-full text-left px-4 py-3 rounded-lg mb-2 flex items-center gap-3" onclick="switchSection('groups')"> <span>👥</span> Groupes </button> <button class="nav-item w-full text-left px-4 py-3 rounded-lg mb-2 flex items-center gap-3" onclick="switchSection('members')"> <span>👤</span> Membres </button> <button class="nav-item w-full text-left px-4 py-3 rounded-lg mb-2 flex items-center gap-3" onclick="switchSection('contributions')"> <span>💰</span> Cotisations </button> <button class="nav-item w-full text-left px-4 py-3 rounded-lg mb-2 flex items-center gap-3" onclick="switchSection('payouts')"> <span>🎁</span> Tours de paiement </button> <button class="nav-item w-full text-left px-4 py-3 rounded-lg mb-2 flex items-center gap-3" onclick="switchSection('penalties')"> <span>⚠️</span> Pénalités </button> <button class="nav-item w-full text-left px-4 py-3 rounded-lg mb-2 flex items-center gap-3" onclick="switchSection('receipts')"> <span>🧾</span> Reçus </button> <button class="nav-item w-full text-left px-4 py-3 rounded-lg mb-2 flex items-center gap-3" onclick="switchSection('reports')"> <span>📈</span> Rapports </button> <button class="nav-item w-full text-left px-4 py-3 rounded-lg mb-2 flex items-center gap-3" onclick="switchSection('calculator')"> <span>🧮</span> Calculatrice </button>
+    </nav>
+    <div class="p-4 border-t border-teal-700">
+     <p class="text-xs text-teal-200">© 2024 TontinePro Manager</p>
+    </div>
+   </div><!-- Main Content -->
+   <div class="flex-1 overflow-auto">
+    <!-- Dashboard -->
+    <section id="dashboard" class="section active p-8">
+     <h1 class="text-3xl font-bold text-white mb-8">Tableau de Bord</h1>
+     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="stat-box">
+       <p class="text-teal-100 text-sm">Membres Total</p>
+       <p class="text-4xl font-bold mt-2" id="total-members">0</p>
+      </div>
+      <div class="stat-box">
+       <p class="text-teal-100 text-sm">Collecté</p>
+       <p class="text-4xl font-bold mt-2" id="total-collected">0 CFA</p>
+      </div>
+      <div class="stat-box">
+       <p class="text-teal-100 text-sm">Distribué</p>
+       <p class="text-4xl font-bold mt-2" id="total-distributed">0 CFA</p>
+      </div>
+      <div class="stat-box">
+       <p class="text-teal-100 text-sm">Solde Disponible</p>
+       <p class="text-4xl font-bold mt-2" id="available-balance">0 CFA</p>
+      </div>
+     </div>
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="card p-6">
+       <h2 class="text-xl font-bold text-gray-900 mb-4"> Prochain Bénéficiaire</h2>
+       <div id="next-beneficiary" class="text-gray-600">
+        Aucun bénéficiaire enregistré
+       </div>
+      </div>
+      <div class="card p-6">
+       <h2 class="text-xl font-bold text-gray-900 mb-4"> Membres en Retard</h2>
+       <div id="late-members" class="text-gray-600">
+        Aucun membre en retard
+       </div>
+      </div>
+     </div>
+    </section><!-- Groups -->
+    <section id="groups" class="section p-8">
+     <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold text-white">Groupes</h1><button class="btn-primary" onclick="openModal('groupModal')">+ Créer un groupe</button>
+     </div>
+     <div class="card p-6">
+      <div class="table-responsive">
+       <table id="groups-table">
+        <thead>
+         <tr>
+          <th>Nom</th>
+          <th>Type</th>
+          <th>Montant</th>
+          <th>Membres</th>
+          <th>Statut</th>
+          <th>Actions</th>
+         </tr>
+        </thead>
+        <tbody id="groups-tbody">
+         <tr>
+          <td colspan="6" class="text-center text-gray-500 py-8">Aucun groupe. Créez-en un!</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section><!-- Members -->
+    <section id="members" class="section p-8">
+     <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold text-white">Membres</h1><button class="btn-primary" onclick="openModal('memberModal')">+ Ajouter un membre</button>
+     </div>
+     <div class="card p-6">
+      <div class="table-responsive">
+       <table id="members-table">
+        <thead>
+         <tr>
+          <th>Nom</th>
+          <th>Téléphone</th>
+          <th>Email</th>
+          <th>Statut</th>
+          <th>Actions</th>
+         </tr>
+        </thead>
+        <tbody id="members-tbody">
+         <tr>
+          <td colspan="5" class="text-center text-gray-500 py-8">Aucun membre. Ajoutez-en un!</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section><!-- Contributions -->
+    <section id="contributions" class="section p-8">
+     <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold text-white">Cotisations</h1><button class="btn-primary" onclick="openModal('contributionModal')">+ Enregistrer paiement</button>
+     </div>
+     <div class="card p-6">
+      <div class="table-responsive">
+       <table id="contributions-table">
+        <thead>
+         <tr>
+          <th>Membre</th>
+          <th>Montant</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+         </tr>
+        </thead>
+        <tbody id="contributions-tbody">
+         <tr>
+          <td colspan="5" class="text-center text-gray-500 py-8">Aucune cotisation. Enregistrez-en une!</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section><!-- Payouts -->
+    <section id="payouts" class="section p-8">
+     <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold text-white">Tours de Paiement</h1><button class="btn-primary" onclick="openModal('payoutModal')">+ Créer un tour</button>
+     </div>
+     <div class="card p-6">
+      <div class="table-responsive">
+       <table id="payouts-table">
+        <thead>
+         <tr>
+          <th>Bénéficiaire</th>
+          <th>Montant</th>
+          <th>Date</th>
+          <th>Confirmé</th>
+          <th>Actions</th>
+         </tr>
+        </thead>
+        <tbody id="payouts-tbody">
+         <tr>
+          <td colspan="5" class="text-center text-gray-500 py-8">Aucun tour. Créez-en un!</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section><!-- Penalties -->
+    <section id="penalties" class="section p-8">
+     <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold text-white">Pénalités</h1><button class="btn-primary" onclick="openModal('penaltyModal')">+ Appliquer pénalité</button>
+     </div>
+     <div class="card p-6">
+      <div class="table-responsive">
+       <table id="penalties-table">
+        <thead>
+         <tr>
+          <th>Membre</th>
+          <th>Montant</th>
+          <th>Raison</th>
+          <th>Date</th>
+          <th>Actions</th>
+         </tr>
+        </thead>
+        <tbody id="penalties-tbody">
+         <tr>
+          <td colspan="5" class="text-center text-gray-500 py-8">Aucune pénalité</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section><!-- Receipts -->
+    <section id="receipts" class="section p-8">
+     <h1 class="text-3xl font-bold text-white mb-8">Reçus</h1>
+     <div class="card p-6">
+      <div class="table-responsive">
+       <table id="receipts-table">
+        <thead>
+         <tr>
+          <th>N° Reçu</th>
+          <th>Membre</th>
+          <th>Montant</th>
+          <th>Date</th>
+          <th>Actions</th>
+         </tr>
+        </thead>
+        <tbody id="receipts-tbody">
+         <tr>
+          <td colspan="5" class="text-center text-gray-500 py-8">Aucun reçu</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section><!-- Reports -->
+    <section id="reports" class="section p-8">
+     <h1 class="text-3xl font-bold text-white mb-8">Rapports Financiers</h1>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div class="card p-6 text-center">
+       <p class="text-gray-600 mb-2">Total Collecté</p>
+       <p class="text-3xl font-bold text-teal-600" id="report-total-collected">0 CFA</p>
+      </div>
+      <div class="card p-6 text-center">
+       <p class="text-gray-600 mb-2">Total Distribué</p>
+       <p class="text-3xl font-bold text-teal-600" id="report-total-distributed">0 CFA</p>
+      </div>
+      <div class="card p-6 text-center">
+       <p class="text-gray-600 mb-2">Solde</p>
+       <p class="text-3xl font-bold text-teal-600" id="report-balance">0 CFA</p>
+      </div>
+     </div>
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="card p-6">
+       <h2 class="text-xl font-bold mb-4">Résumé des Contributions</h2>
+       <div id="report-summary" class="text-gray-600">
+        Aucune donnée
+       </div>
+      </div>
+      <div class="card p-6">
+       <h2 class="text-xl font-bold mb-4">Exportation</h2>
+       <div class="flex gap-4">
+        <button class="btn-primary" onclick="exportPDF()">📄 Exporter PDF</button> <button class="btn-secondary" onclick="exportExcel()">📊 Exporter Excel</button>
+       </div>
+      </div>
+     </div>
+    </section><!-- Calculator -->
+    <section id="calculator" class="section p-8">
+     <h1 class="text-3xl font-bold text-white mb-8">Calculatrice</h1>
+     <div class="max-w-sm mx-auto calculator">
+      <div class="calc-display" id="calc-display">
+       0
+      </div>
+     <div class="calc-buttons">
+  <button class="calc-btn" onclick="calcClear()">C</button>
+  <button class="calc-btn" onclick="calcBackspace()">←</button>
+  <button class="calc-btn operator" onclick="calcOperator('%')">%</button>
+  <button class="calc-btn operator" onclick="calcOperator('/')">÷</button>
+
+  <button class="calc-btn" onclick="calcNumber('7')">7</button>
+  <button class="calc-btn" onclick="calcNumber('8')">8</button>
+  <button class="calc-btn" onclick="calcNumber('9')">9</button>
+  <button class="calc-btn operator" onclick="calcOperator('*')">×</button>
+
+  <button class="calc-btn" onclick="calcNumber('4')">4</button>
+  <button class="calc-btn" onclick="calcNumber('5')">5</button>
+  <button class="calc-btn" onclick="calcNumber('6')">6</button>
+  <button class="calc-btn operator" onclick="calcOperator('-')">−</button>
+
+  <button class="calc-btn" onclick="calcNumber('1')">1</button>
+  <button class="calc-btn" onclick="calcNumber('2')">2</button>
+  <button class="calc-btn" onclick="calcNumber('3')">3</button>
+  <button class="calc-btn operator" onclick="calcOperator('+')">+</button>
+
+  <button class="calc-btn" onclick="calcNumber('0')">0</button>
+  <button class="calc-btn" onclick="calcNumber('.')">.</button>
+  <button class="calc-btn equals" onclick="calcEquals()">=</button>
+</div>
+     </div>
+    </section>
+   </div>
+  </div><!-- Modals --> <!-- Group Modal -->
+  <div id="groupModal" class="modal">
+   <div class="modal-content">
+    <h2 class="text-2xl font-bold mb-6">Créer un Groupe</h2>
+    <form onsubmit="saveGroup(event)">
+     <div class="form-group">
+      <label>Nom du groupe</label> <input type="text" id="group-name" required>
+     </div>
+     <div class="form-group">
+      <label>Type de tontine</label> <select id="group-type" required> <option value="">Sélectionner...</option> <option value="daily">Journalière</option> <option value="weekly">Hebdomadaire</option> <option value="monthly">Mensuelle</option> </select>
+     </div>
+     <div class="form-group">
+      <label>Montant de cotisation (CFA)</label> <input type="number" id="group-amount" required>
+     </div>
+     <div class="form-group">
+      <label>Nombre de membres</label> <input type="number" id="group-members" required>
+     </div>
+     <div class="flex gap-4">
+      <button type="submit" class="btn-primary flex-1">Créer</button> <button type="button" class="btn-secondary flex-1" onclick="closeModal('groupModal')">Annuler</button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Member Modal -->
+  <div id="memberModal" class="modal">
+   <div class="modal-content">
+    <h2 class="text-2xl font-bold mb-6">Ajouter un Membre</h2>
+    <form onsubmit="saveMember(event)">
+     <div class="form-group">
+      <label>Nom complet</label> <input type="text" id="member-name" required>
+     </div>
+     <div class="form-group">
+      <label>Téléphone</label> <input type="tel" id="member-phone" required>
+     </div>
+     <div class="form-group">
+      <label>Email</label> <input type="email" id="member-email">
+     </div>
+     <div class="form-group">
+      <label>Statut</label> <select id="member-status" required> <option value="active">Actif</option> <option value="suspended">Suspendu</option> </select>
+     </div>
+     <div class="flex gap-4">
+      <button type="submit" class="btn-primary flex-1">Ajouter</button> <button type="button" class="btn-secondary flex-1" onclick="closeModal('memberModal')">Annuler</button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Contribution Modal -->
+  <div id="contributionModal" class="modal">
+   <div class="modal-content">
+    <h2 class="text-2xl font-bold mb-6">Enregistrer Cotisation</h2>
+    <form onsubmit="saveContribution(event)">
+     <div class="form-group">
+      <label>Membre</label> <select id="contribution-member" required> <option value="">Sélectionner...</option> </select>
+     </div>
+     <div class="form-group">
+      <label>Montant (CFA)</label> <input type="number" id="contribution-amount" required>
+     </div>
+     <div class="form-group">
+      <label>Date</label> <input type="date" id="contribution-date" required>
+     </div>
+     <div class="form-group">
+      <label>Statut</label> <select id="contribution-status" required> <option value="paid">Payé</option> <option value="late">En retard</option> </select>
+     </div>
+     <div class="flex gap-4">
+      <button type="submit" class="btn-primary flex-1">Enregistrer</button> <button type="button" class="btn-secondary flex-1" onclick="closeModal('contributionModal')">Annuler</button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Payout Modal -->
+  <div id="payoutModal" class="modal">
+   <div class="modal-content">
+    <h2 class="text-2xl font-bold mb-6">Créer Tour de Paiement</h2>
+    <form onsubmit="savePayout(event)">
+     <div class="form-group">
+      <label>Bénéficiaire</label> <select id="payout-member" required> <option value="">Sélectionner...</option> </select>
+     </div>
+     <div class="form-group">
+      <label>Montant (CFA)</label> <input type="number" id="payout-amount" required>
+     </div>
+     <div class="form-group">
+      <label>Date</label> <input type="date" id="payout-date" required>
+     </div>
+     <div class="flex gap-4">
+      <button type="submit" class="btn-primary flex-1">Créer</button> <button type="button" class="btn-secondary flex-1" onclick="closeModal('payoutModal')">Annuler</button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Penalty Modal -->
+  <div id="penaltyModal" class="modal">
+   <div class="modal-content">
+    <h2 class="text-2xl font-bold mb-6">Appliquer Pénalité</h2>
+    <form onsubmit="savePenalty(event)">
+     <div class="form-group">
+      <label>Membre</label> <select id="penalty-member" required> <option value="">Sélectionner...</option> </select>
+     </div>
+     <div class="form-group">
+      <label>Montant (CFA)</label> <input type="number" id="penalty-amount" required>
+     </div>
+     <div class="form-group">
+      <label>Raison</label> <input type="text" id="penalty-reason" placeholder="Ex: Retard de paiement" required>
+     </div>
+     <div class="flex gap-4">
+      <button type="submit" class="btn-primary flex-1">Appliquer</button> <button type="button" class="btn-secondary flex-1" onclick="closeModal('penaltyModal')">Annuler</button>
+     </div>
+    </form>
+   </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    let currentData = {
+      groups: [],
+      members: [],
+      contributions: [],
+      payouts: [],
+      penalties: [],
+      receipts: []
+    };
+
+    let calcDisplay = '0';
+    let calcPrevValue = '';
+    let calcOperation = null;
+    let calcNewNumber = true;
+
+    // Load data from localStorage
+    function loadData() {
+      const saved = localStorage.getItem('tontinepro_data');
+      if (saved) {
+        currentData = JSON.parse(saved);
+        renderAllTables();
+        updateDashboard();
+        updateSelectOptions();
+      }
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('tontinepro_data', JSON.stringify(currentData));
+      renderAllTables();
+      updateDashboard();
+      updateSelectOptions();
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadData();
+    });
+
+    // Modal Functions
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('show');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('show');
+    }
+
+    // Section Switch
+    function switchSection(sectionId) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      event.target.closest('.nav-item').classList.add('active');
+    }
+
+    // Save Functions
+    async function saveGroup(e) {
+      e.preventDefault();
+      currentData.groups.push({
+        id: Date.now(),
+        type: 'group',
+        name: document.getElementById('group-name').value,
+        group_type: document.getElementById('group-type').value,
+        contribution_amount: parseFloat(document.getElementById('group-amount').value),
+        members_count: parseInt(document.getElementById('group-members').value),
+        status: 'active',
+        date: new Date().toISOString()
+      });
+
+      saveData();
+      showToast('✓ Groupe créé avec succès!');
+      closeModal('groupModal');
+      document.getElementById('group-name').value = '';
+      document.getElementById('group-type').value = '';
+      document.getElementById('group-amount').value = '';
+      document.getElementById('group-members').value = '';
+    }
+
+    async function saveMember(e) {
+      e.preventDefault();
+      currentData.members.push({
+        id: Date.now(),
+        type: 'member',
+        name: document.getElementById('member-name').value,
+        phone: document.getElementById('member-phone').value,
+        email: document.getElementById('member-email').value,
+        status: document.getElementById('member-status').value,
+        date: new Date().toISOString()
+      });
+
+      saveData();
+      showToast('✓ Membre ajouté avec succès!');
+      closeModal('memberModal');
+      document.getElementById('member-name').value = '';
+      document.getElementById('member-phone').value = '';
+      document.getElementById('member-email').value = '';
+    }
+
+    async function saveContribution(e) {
+      e.preventDefault();
+      currentData.contributions.push({
+        id: Date.now(),
+        type: 'contribution',
+        member_name: document.getElementById('contribution-member').value,
+        amount: parseFloat(document.getElementById('contribution-amount').value),
+        date: document.getElementById('contribution-date').value,
+        status: document.getElementById('contribution-status').value
+      });
+
+      saveData();
+      showToast('✓ Cotisation enregistrée!');
+      closeModal('contributionModal');
+      document.getElementById('contribution-member').value = '';
+      document.getElementById('contribution-amount').value = '';
+      document.getElementById('contribution-date').value = '';
+    }
+
+    async function savePayout(e) {
+      e.preventDefault();
+      currentData.payouts.push({
+        id: Date.now(),
+        type: 'payout',
+        member_name: document.getElementById('payout-member').value,
+        amount: parseFloat(document.getElementById('payout-amount').value),
+        date: document.getElementById('payout-date').value,
+        status: 'pending'
+      });
+
+      saveData();
+      showToast('✓ Tour de paiement créé!');
+      closeModal('payoutModal');
+      document.getElementById('payout-member').value = '';
+      document.getElementById('payout-amount').value = '';
+      document.getElementById('payout-date').value = '';
+    }
+
+    async function savePenalty(e) {
+      e.preventDefault();
+      currentData.penalties.push({
+        id: Date.now(),
+        type: 'penalty',
+        member_name: document.getElementById('penalty-member').value,
+        amount: parseFloat(document.getElementById('penalty-amount').value),
+        description: document.getElementById('penalty-reason').value,
+        date: new Date().toISOString()
+      });
+
+      saveData();
+      showToast('✓ Pénalité appliquée!');
+      closeModal('penaltyModal');
+      document.getElementById('penalty-member').value = '';
+      document.getElementById('penalty-amount').value = '';
+      document.getElementById('penalty-reason').value = '';
+    }
+
+    // Render Tables
+    function renderAllTables() {
+      renderGroupsTable();
+      renderMembersTable();
+      renderContributionsTable();
+      renderPayoutsTable();
+      renderPenaltiesTable();
+      renderReceiptsTable();
+    }
+
+    function renderGroupsTable() {
+      const tbody = document.getElementById('groups-tbody');
+      if (currentData.groups.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-500 py-8">Aucun groupe</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = currentData.groups.map(g => `
+        <tr>
+          <td>${g.name}</td>
+          <td>${g.group_type === 'daily' ? 'Journalière' : g.group_type === 'weekly' ? 'Hebdomadaire' : 'Mensuelle'}</td>
+          <td>${g.contribution_amount.toLocaleString()} CFA</td>
+          <td>${g.members_count}</td>
+          <td><span class="badge badge-success">${g.status}</span></td>
+          <td><button class="text-teal-600 font-bold" onclick="alert('Options: Éditer/Supprimer')">⋯</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMembersTable() {
+      const tbody = document.getElementById('members-tbody');
+      if (currentData.members.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-500 py-8">Aucun membre</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = currentData.members.map(m => `
+        <tr>
+          <td>${m.name}</td>
+          <td>${m.phone}</td>
+          <td>${m.email || '-'}</td>
+          <td><span class="badge ${m.status === 'active' ? 'badge-success' : 'badge-warning'}">${m.status}</span></td>
+          <td><button class="text-teal-600 font-bold" onclick="alert('Options: Éditer/Supprimer')">⋯</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderContributionsTable() {
+      const tbody = document.getElementById('contributions-tbody');
+      if (currentData.contributions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-500 py-8">Aucune cotisation</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = currentData.contributions.map(c => `
+        <tr>
+          <td>${c.member_name}</td>
+          <td>${c.amount.toLocaleString()} CFA</td>
+          <td>${c.date}</td>
+          <td><span class="badge ${c.status === 'paid' ? 'badge-success' : 'badge-warning'}">${c.status === 'paid' ? 'Payé' : 'Retard'}</span></td>
+          <td><button class="text-teal-600 font-bold" onclick="generateReceipt('${c.member_name}', ${c.amount}, '${c.date}')">🧾</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPayoutsTable() {
+      const tbody = document.getElementById('payouts-tbody');
+      if (currentData.payouts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-500 py-8">Aucun tour</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = currentData.payouts.map(p => `
+        <tr>
+          <td>${p.member_name}</td>
+          <td>${p.amount.toLocaleString()} CFA</td>
+          <td>${p.date}</td>
+          <td><span class="badge badge-warning">Pending</span></td>
+          <td><button class="text-teal-600 font-bold" onclick="alert('Confirmer paiement')">✓</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPenaltiesTable() {
+      const tbody = document.getElementById('penalties-tbody');
+      if (currentData.penalties.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-500 py-8">Aucune pénalité</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = currentData.penalties.map(p => `
+        <tr>
+          <td>${p.member_name}</td>
+          <td>${p.amount.toLocaleString()} CFA</td>
+          <td>${p.description}</td>
+          <td>${p.date.split('T')[0]}</td>
+          <td><button class="text-red-600 font-bold" onclick="alert('Supprimer pénalité')">🗑️</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderReceiptsTable() {
+      const tbody = document.getElementById('receipts-tbody');
+      if (currentData.receipts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-gray-500 py-8">Aucun reçu</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = currentData.receipts.map((r, idx) => `
+        <tr>
+          <td>REC-${String(idx + 1).padStart(5, '0')}</td>
+          <td>${r.member_name}</td>
+          <td>${r.amount.toLocaleString()} CFA</td>
+          <td>${r.date}</td>
+          <td><button class="text-teal-600 font-bold" onclick="downloadReceipt(${idx})">📥</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // Generate Receipt
+    async function generateReceipt(memberName, amount, date) {
+      currentData.receipts.push({
+        id: Date.now(),
+        type: 'receipt',
+        member_name: memberName,
+        amount: amount,
+        date: date,
+        receipt_number: `REC-${Date.now()}`
+      });
+      
+      saveData();
+      showToast('✓ Reçu généré!');
+    }
+
+    // Calculator
+    function calcNumber(num) {
+      if (calcNewNumber) {
+        calcDisplay = num;
+        calcNewNumber = false;
+      } else {
+        calcDisplay = calcDisplay === '0' ? num : calcDisplay + num;
+      }
+      updateCalcDisplay();
+    }
+
+    function calcOperator(op) {
+      if (calcNewNumber && op !== '-' && calcDisplay !== '0') return;
+      calcPrevValue = calcDisplay;
+      calcOperation = op;
+      calcNewNumber = true;
+    }
+
+    function calcEquals() {
+      if (!calcOperation || !calcPrevValue) return;
+      const prev = parseFloat(calcPrevValue);
+      const current = parseFloat(calcDisplay);
+      let result = 0;
+
+      switch (calcOperation) {
+        case '+': result = prev + current; break;
+        case '-': result = prev - current; break;
+        case '*': result = prev * current; break;
+        case '/': result = prev / current; break;
+        case '%': result = prev % current; break;
+      }
+
+      calcDisplay = result.toString();
+      calcOperation = null;
+      calcPrevValue = '';
+      calcNewNumber = true;
+      updateCalcDisplay();
+    }
+
+    function calcClear() {
+      calcDisplay = '0';
+      calcPrevValue = '';
+      calcOperation = null;
+      calcNewNumber = true;
+      updateCalcDisplay();
+    }
+
+    function calcBackspace() {
+      calcDisplay = calcDisplay.slice(0, -1) || '0';
+      updateCalcDisplay();
+    }
+
+    function updateCalcDisplay() {
+      document.getElementById('calc-display').textContent = calcDisplay;
+    }
+
+    // Dashboard
+    function updateDashboard() {
+      const totalMembers = currentData.members.length;
+      const totalCollected = currentData.contributions.reduce((sum, c) => sum + c.amount, 0);
+      const totalDistributed = currentData.payouts.reduce((sum, p) => sum + p.amount, 0);
+      const balance = totalCollected - totalDistributed;
+
+      document.getElementById('total-members').textContent = totalMembers;
+      document.getElementById('total-collected').textContent = totalCollected.toLocaleString() + ' CFA';
+      document.getElementById('total-distributed').textContent = totalDistributed.toLocaleString() + ' CFA';
+      document.getElementById('available-balance').textContent = balance.toLocaleString() + ' CFA';
+
+      document.getElementById('report-total-collected').textContent = totalCollected.toLocaleString() + ' CFA';
+      document.getElementById('report-total-distributed').textContent = totalDistributed.toLocaleString() + ' CFA';
+      document.getElementById('report-balance').textContent = balance.toLocaleString() + ' CFA';
+
+      // Late members
+      const lateMembers = currentData.contributions.filter(c => c.status === 'late').map(c => c.member_name);
+      document.getElementById('late-members').innerHTML = lateMembers.length > 0 
+        ? lateMembers.map(m => `<div class="badge badge-warning">${m}</div>`).join('')
+        : 'Aucun membre en retard';
+    }
+
+    function updateSelectOptions() {
+      const memberOptions = currentData.members.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+      document.getElementById('contribution-member').innerHTML = '<option value="">Sélectionner...</option>' + memberOptions;
+      document.getElementById('payout-member').innerHTML = '<option value="">Sélectionner...</option>' + memberOptions;
+      document.getElementById('penalty-member').innerHTML = '<option value="">Sélectionner...</option>' + memberOptions;
+    }
+
+    // Utilities
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function downloadReceipt(idx) {
+      const receipt = currentData.receipts[idx];
+      showToast('📥 Téléchargement du reçu...');
+    }
+
+    function exportPDF() {
+      showToast('📄 Rapport PDF généré!');
+    }
+
+    function exportExcel() {
+      showToast('📊 Rapport Excel généré!');
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d491f0454f9977c',t:'MTc3MjIxMDM5Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
